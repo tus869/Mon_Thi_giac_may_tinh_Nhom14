@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pháp Sư Cuối Cùng - Web Edition</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body {
+      background: #0d1117 url('./game/sanh1.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay {
+      background: rgba(10, 14, 23, 0.85);
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 900px;
+      width: 100%;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+      text-align: center;
+    }
+    h1 { color: #f0b90b; margin-bottom: 10px; font-size: 28px; }
+    p.subtitle { color: #9da5b4; margin-bottom: 20px; }
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      border: 2px solid #2b313a;
+    }
+    video, img.stage-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    button {
+      background: #1f6feb;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover { background: #388bfd; transform: translateY(-1px); }
+    button.btn-skill { background: #8957e5; }
+    button.btn-skill:hover { background: #a371f7; }
+    button.btn-end { background: #da3633; }
+    button.btn-end:hover { background: #f85149; }
+    button.btn-music { background: #238636; }
+    button.btn-music:hover { background: #2ea043; }
+    .status { font-size: 14px; color: #7ee787; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <h1>Pháp Sư Cuối Cùng</h1>
+    <p class="subtitle">Phiên bản Web tĩnh sẵn sàng triển khai GitHub Pages</p>
+
+    <div class="stage">
+      <video id="gameVideo" controls playsinline poster="./game/sanh1.jpg"></video>
+    </div>
+
+    <div class="controls">
+      <button onclick="playMedia('./game/introgioithieu.mp4', './game/introgioithieu.mp3', 'Intro giới thiệu')">▶ Intro</button>
+      <button class="btn-skill" onclick="playMedia('./game/caulua.mp4', null, 'Kỹ năng: Cầu Lửa')">🔥 Cầu Lửa</button>
+      <button class="btn-skill" onclick="playMedia('./game/bang.mp4', null, 'Kỹ năng: Băng')">❄️ Băng</button>
+      <button class="btn-skill" onclick="playMedia('./game/khien.mp4', null, 'Kỹ năng: Khiên')">🛡️ Khiên</button>
+      <button class="btn-skill" onclick="playMedia('./game/songphep.mp4', null, 'Kỹ năng: Sóng Phép')">🌊 Sóng Phép</button>
+      <button class="btn-skill" onclick="playMedia('./game/hieuungchieu.mp4', null, 'Hiệu ứng chiêu')">⚡ Hiệu ứng chiêu</button>
+      <button class="btn-end" onclick="playMedia('./game/tiengnoicuaboss.mp4', null, 'Tiếng nói Boss')">👹 Boss</button>
+      <button class="btn-end" onclick="playMedia('./game/tiengcuoi.mp4', './game/tiengcuoi.mp3', 'Tiếng cười')">😈 Tiếng cười</button>
+      <button class="btn-end" onclick="playMedia('./game/doanket.mp4', './game/doanket.mp3', 'Đoạn kết')">🎬 Đoạn kết</button>
+    </div>
+
+    <div class="controls">
+      <button class="btn-music" onclick="playBgm('./game/Left Alone.mp3', 'Nhạc nền: Left Alone')">🎵 BGM: Left Alone</button>
+      <button class="btn-music" onclick="playBgm('./game/Glory Glory Man United - Man United F.C Official Anthem.mp3', 'Glory Glory Man United')">🏆 Glory Glory Man United</button>
+      <button onclick="stopBgm()">⏹ Dừng nhạc nền</button>
+    </div>
+
+    <div class="status" id="statusText">Sẵn sàng — Nhấn một nút để phát</div>
+  </div>
+
+  <audio id="sfxAudio"></audio>
+  <audio id="bgmAudio" loop></audio>
+
+  <script>
+    const videoEl = document.getElementById('gameVideo');
+    const sfxEl = document.getElementById('sfxAudio');
+    const bgmEl = document.getElementById('bgmAudio');
+    const statusText = document.getElementById('statusText');
+
+    function playMedia(videoSrc, audioSrc, label) {
+      statusText.textContent = 'Đang phát: ' + label;
+      videoEl.src = videoSrc;
+      videoEl.play().catch(err => {
+        statusText.textContent = 'Không thể tự phát video: ' + err.message;
+      });
+
+      sfxEl.pause();
+      if (audioSrc) {
+        sfxEl.src = audioSrc;
+        sfxEl.currentTime = 0;
+        sfxEl.play().catch(() => {});
+      }
+    }
+
+    function playBgm(src, label) {
+      bgmEl.src = src;
+      bgmEl.volume = 0.5;
+      bgmEl.play().then(() => {
+        statusText.textContent = 'Đang phát nhạc nền: ' + label;
+      }).catch(err => {
+        statusText.textContent = 'Lỗi phát nhạc: ' + err.message;
+      });
+    }
+
+    function stopBgm() {
+      bgmEl.pause();
+      bgmEl.currentTime = 0;
+      statusText.textContent = 'Đã dừng nhạc nền';
+    }
+  </script>
+</body>
+</html>
